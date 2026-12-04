@@ -1,0 +1,19 @@
+{
+  "name": "codeshare-extension",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --experimental-strip-types --test src/text-edit.test.ts src/codeshare-url.test.ts src/hub.test.ts src/follow.test.ts src/token-claims.test.ts src/peer-offset.test.ts src/scroll.test.ts"
+  },
+  "dependencies": {
+    "y-websocket": "^3.1.0",
+    "yjs": "^13.6.32"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.24",
+    "esbuild": "^0.25.10",
+    "typescript": "^5.9.2"
+  }
+}

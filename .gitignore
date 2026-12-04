@@ -1,0 +1,11 @@
+node_modules
+dist
+.DS_Store
+*.local
+.vite
+apps/web/node_modules
+apps/web/.next
+apps/web/out
+apps/web/.env
+apps/web/.env.local
+apps/web/*.tsbuildinfo

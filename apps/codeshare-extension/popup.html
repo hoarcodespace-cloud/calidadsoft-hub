@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Calidad CodeShare</title>
+    <style>
+      body {
+        margin: 0;
+        width: 320px;
+        background: #1e1e1e;
+        color: #cccccc;
+        font: 13px/1.4 Segoe UI, sans-serif;
+      }
+      main { padding: 12px 14px 14px; }
+      h1 { margin: 0; font-size: 14px; color: #fff; }
+      label {
+        display: block;
+        margin-top: 10px;
+        color: #bbbbbb;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      input,
+      select {
+        box-sizing: border-box;
+        width: 100%;
+        margin-top: 4px;
+        border: 1px solid #3c3c3c;
+        border-radius: 4px;
+        background: #3c3c3c;
+        color: #fff;
+        padding: 6px 8px;
+        font: inherit;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: end;
+        margin-top: 10px;
+      }
+      .row label { flex: 1; margin-top: 0; }
+      .actions { display: flex; gap: 8px; margin-top: 12px; }
+      button {
+        border: 0;
+        border-radius: 4px;
+        background: #0e639c;
+        color: #fff;
+        padding: 6px 10px;
+        font: inherit;
+        cursor: pointer;
+      }
+      button.quiet { background: #3c3c3c; }
+      button:disabled { opacity: 0.5; cursor: default; }
+      #message {
+        margin: 8px 0 0;
+        color: #f14c4c;
+        min-height: 0;
+      }
+      #message:empty { display: none; }
+      #status {
+        margin: 10px 0 0;
+        padding-top: 10px;
+        border-top: 1px solid #3c3c3c;
+        color: #8a8a8a;
+      }
+      #status[data-state='live'] { color: #89d185; }
+      #status[data-state='error'] { color: #f14c4c; }
+      #status[data-state='waiting'] { color: #cca700; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Calidad CodeShare</h1>
+      <label>Calidad
+        <input id="hub" value="http://localhost:3000" />
+      </label>
+      <div class="row">
+        <label>Project
+          <select id="project"></select>
+        </label>
+        <button id="load" class="quiet" type="button">Load</button>
+      </div>
+      <label>File
+        <select id="file"></select>
+      </label>
+      <label>CodeShare
+        <input id="codeshare" placeholder="https://codeshare.io/..." />
+      </label>
+      <div class="actions">
+        <button id="save" type="button">Follow</button>
+        <button id="stop" class="quiet" type="button" disabled>Stop</button>
+      </div>
+      <p id="message"></p>
+      <p id="status">Choose a project and CodeShare link.</p>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "calidad",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "npm run dev --prefix apps/web",
+    "dev:collab": "npm run dev --prefix apps/collaboration-server",
+    "build": "npm run build --prefix apps/web",
+    "start": "npm run start --prefix apps/web",
+    "db:up": "npm run db:up --prefix apps/web",
+    "db:migrate": "npm run db:migrate --prefix apps/web",
+    "db:seed": "npm run db:seed --prefix apps/web",
+    "test": "node --experimental-strip-types --test packages/shared/src/paths.test.ts packages/collaboration/src/providers.test.ts apps/collaboration-server/src/origins.test.ts apps/codeshare-extension/src/text-edit.test.ts apps/codeshare-extension/src/codeshare-url.test.ts apps/codeshare-extension/src/hub.test.ts apps/codeshare-extension/src/follow.test.ts apps/codeshare-extension/src/token-claims.test.ts apps/codeshare-extension/src/match-project.test.ts apps/codeshare-extension/src/peer-offset.test.ts apps/codeshare-extension/src/scroll.test.ts",
+    "build:extension": "npm run build --prefix apps/codeshare-extension"
+  }
+}

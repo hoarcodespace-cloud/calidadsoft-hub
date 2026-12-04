@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_USER: calidad
+      POSTGRES_PASSWORD: calidad
+      POSTGRES_DB: calidad_ide
+    volumes:
+      - calidad_ide_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U calidad -d calidad_ide"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  calidad_ide_pg:

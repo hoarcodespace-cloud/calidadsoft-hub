@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Calidad CodeShare",
+  "version": "0.1.15",
+  "description": "Follow a CodeShare buffer into one Calidad project file.",
+  "permissions": ["storage", "scripting"],
+  "host_permissions": [
+    "http://localhost:3000/*",
+    "http://127.0.0.1:3000/*",
+    "http://localhost:4001/*",
+    "http://127.0.0.1:4001/*",
+    "https://codeshare.io/*",
+    "https://www.codeshare.io/*"
+  ],
+  "background": {
+    "service_worker": "dist/background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Calidad CodeShare",
+    "default_popup": "dist/popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://codeshare.io/*", "https://www.codeshare.io/*"],
+      "js": ["dist/reader.js"],
+      "world": "MAIN",
+      "all_frames": true,
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://codeshare.io/*", "https://www.codeshare.io/*"],
+      "js": ["dist/bridge.js"],
+      "all_frames": true,
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["http://localhost:3000/*", "http://127.0.0.1:3000/*"],
+      "js": ["dist/collab-client.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "collaboration-server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/server.ts",
+    "start": "tsx src/server.ts",
+    "test": "tsx --test src/messages.test.ts src/origins.test.ts"
+  },
+  "dependencies": {
+    "@calidad/shared": "file:../../packages/shared",
+    "lib0": "^0.2.99",
+    "pg": "^8.23.0",
+    "ws": "^8.18.3",
+    "y-protocols": "^1.0.6",
+    "yjs": "^13.6.27"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.15.5",
+    "@types/ws": "^8.18.1",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2"
+  }
+}

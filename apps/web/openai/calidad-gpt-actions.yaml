@@ -1,0 +1,302 @@
+openapi: 3.1.0
+info:
+  title: Calidad GPT Actions
+  description: >
+    Let a ChatGPT Custom GPT list, read, create, and update files in a Calidad
+    browser-IDE project. Prefer list → read → propose changes → write. Never invent
+    file IDs; call listFiles first. Use projectId "default" only when
+    GPT_ACTIONS_PROJECT_ID is configured on the server.
+  version: 1.0.0
+servers:
+  - url: https://YOUR_HOST
+    description: Replace YOUR_HOST with your public HTTPS origin (ngrok, Cloudflare Tunnel, or deployed app).
+paths:
+  /api/gpt/projects:
+    get:
+      operationId: listProjects
+      summary: List accessible Calidad projects
+      description: Returns projects the Actions actor can access (same user as DEV_USER in AUTH_MODE=dev).
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Project list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [projects]
+                properties:
+                  projects:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ProjectSummary'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '503':
+          $ref: '#/components/responses/NotConfigured'
+  /api/gpt/projects/{projectId}/files:
+    get:
+      operationId: listFiles
+      summary: List files in a project
+      description: Returns id, path, and type for every file and folder. Content is omitted.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/projectId'
+      responses:
+        '200':
+          description: File tree entries
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [projectId, files]
+                properties:
+                  projectId:
+                    type: string
+                  files:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FileMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createFile
+      summary: Create a file or folder
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/projectId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, type]
+              properties:
+                name:
+                  type: string
+                  description: Entry name (e.g. index.js). No slashes.
+                type:
+                  type: string
+                  enum: [FILE, FOLDER]
+                parentPath:
+                  type: string
+                  description: Parent folder path inside the project, or empty for root.
+                  default: ''
+      responses:
+        '201':
+          description: Created entry
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [file]
+                properties:
+                  file:
+                    $ref: '#/components/schemas/FileMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/gpt/projects/{projectId}/files/{fileId}:
+    get:
+      operationId: readFile
+      summary: Read one file
+      description: >
+        Returns file content. Large files may set truncated=true and only return the
+        first ~60KB of characters.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/projectId'
+        - $ref: '#/components/parameters/fileId'
+      responses:
+        '200':
+          description: File payload
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [file]
+                properties:
+                  file:
+                    $ref: '#/components/schemas/FileContent'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      operationId: updateFile
+      summary: Update file name and/or content
+      description: Provide name and/or content. Prefer sending the full new content for text edits.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/projectId'
+        - $ref: '#/components/parameters/fileId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: New file or folder name (not a full path).
+                parentPath:
+                  type: string
+                  description: Move into this folder path (empty string = project root).
+                content:
+                  type: string
+                  description: Full file text replacement (FILE only).
+      responses:
+        '200':
+          description: Updated file
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [file]
+                properties:
+                  file:
+                    $ref: '#/components/schemas/FileContent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: API key
+      description: Set to the same value as GPT_ACTIONS_SECRET on the Calidad server.
+  parameters:
+    projectId:
+      name: projectId
+      in: path
+      required: true
+      description: Project id from listProjects, or the literal "default" when GPT_ACTIONS_PROJECT_ID is set.
+      schema:
+        type: string
+    fileId:
+      name: fileId
+      in: path
+      required: true
+      description: File id from listFiles (never invent ids).
+      schema:
+        type: string
+  schemas:
+    ProjectSummary:
+      type: object
+      required: [id, name, language, entryPath, role, fileCount, updatedAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        language:
+          type: string
+        entryPath:
+          type: string
+        role:
+          type: string
+          enum: [OWNER, EDITOR, VIEWER]
+        fileCount:
+          type: integer
+        updatedAt:
+          type: string
+          format: date-time
+    FileMeta:
+      type: object
+      required: [id, name, path, type, updatedAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        path:
+          type: string
+        type:
+          type: string
+          enum: [FILE, FOLDER]
+        updatedAt:
+          type: string
+          format: date-time
+    FileContent:
+      allOf:
+        - $ref: '#/components/schemas/FileMeta'
+        - type: object
+          properties:
+            content:
+              type: string
+              description: Present for FILE entries.
+            truncated:
+              type: boolean
+              description: True when content was cut to fit Actions payload limits.
+            totalChars:
+              type: integer
+              description: Full length before truncation.
+    ErrorBody:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorBody'
+    Unauthorized:
+      description: Missing or invalid Bearer token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorBody'
+    Forbidden:
+      description: Actor cannot access or edit this project
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorBody'
+    NotFound:
+      description: Project or file not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorBody'
+    Conflict:
+      description: Name already exists
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorBody'
+    NotConfigured:
+      description: GPT_ACTIONS_SECRET is not set
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorBody'

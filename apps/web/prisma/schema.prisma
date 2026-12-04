@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  avatar    String?
+  createdAt DateTime @default(now())
+
+  ownedProjects Project[]       @relation("ProjectOwner")
+  memberships   ProjectMember[]
+  executions    Execution[]
+}
+
+model Project {
+  id        String   @id @default(cuid())
+  name      String
+  ownerId   String
+  owner     User     @relation("ProjectOwner", fields: [ownerId], references: [id])
+  language  String
+  entryPath String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  files      ProjectFile[]
+  members    ProjectMember[]
+  executions Execution[]
+  workspaces ExternalWorkspace[]
+
+  @@index([ownerId])
+}
+
+model ProjectFile {
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  path      String
+  name      String
+  content   String  @default("") @db.Text
+  type      String
+  // Yjs snapshot written by the collaboration server. The Next.js Prisma client omits this BYTEA column.
+  documentState Bytes?
+  updatedAt     DateTime @updatedAt
+
+  @@unique([projectId, path])
+  @@index([projectId])
+}
+
+model ProjectMember {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      String
+  createdAt DateTime @default(now())
+
+  @@unique([projectId, userId])
+  @@index([projectId])
+}
+
+model ExternalWorkspace {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  provider  String
+  url       String
+  mode      String
+  createdAt DateTime @default(now())
+
+  @@unique([projectId, provider])
+  @@index([projectId])
+}
+
+model Execution {
+  id         String    @id @default(cuid())
+  projectId  String
+  project    Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User      @relation(fields: [userId], references: [id])
+  status     String
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+
+  @@index([projectId])
+  @@index([userId])
+}

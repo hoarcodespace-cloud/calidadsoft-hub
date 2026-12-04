@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --ide-bg: #1e1e1e;
+  --ide-side: #252526;
+  --ide-header: #323233;
+  --ide-line: #3c3c3c;
+  --ide-hover: #2a2d2e;
+  --ide-active: #37373d;
+  --ide-text: #cccccc;
+  --ide-muted: #8a8a8a;
+  --ide-accent: #0e639c;
+  --ide-accent-2: #1177bb;
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--ide-bg);
+  color: var(--ide-text);
+}
+
+body {
+  font-family: var(--font-geist-sans), "Segoe UI", sans-serif;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #4a4a4a transparent;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 1px solid #0078d4;
+  outline-offset: 1px;
+}
+
+.yRemoteSelection {
+  background-color: rgba(55, 148, 255, 0.25);
+}
+
+.yRemoteSelectionHead {
+  position: absolute;
+  border-left: 2px solid #3794ff;
+  height: 100%;
+  box-sizing: border-box;
+}
